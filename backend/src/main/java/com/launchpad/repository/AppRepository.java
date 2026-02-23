@@ -15,12 +15,20 @@ public interface AppRepository extends JpaRepository<App, Long> {
 
     Optional<App> findBySourceIdAndExternalId(Long sourceId, String externalId);
 
-    @Query("""
+    @Query(value = """
         SELECT a FROM App a
-        LEFT JOIN FETCH a.source
-        LEFT JOIN FETCH a.category
-        WHERE (:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%'))
-               OR LOWER(a.description) LIKE LOWER(CONCAT('%', :search, '%')))
+        LEFT JOIN a.source
+        LEFT JOIN a.category
+        WHERE (:search IS NULL OR LOWER(CAST(a.name AS string)) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string))
+               OR LOWER(CAST(a.description AS string)) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)))
+        AND (:categoryId IS NULL OR a.category.id = :categoryId)
+        AND (:sourceId IS NULL OR a.source.id = :sourceId)
+        AND (:dateFrom IS NULL OR a.launchDate >= :dateFrom)
+        AND (:dateTo IS NULL OR a.launchDate <= :dateTo)
+    """, countQuery = """
+        SELECT COUNT(a) FROM App a
+        WHERE (:search IS NULL OR LOWER(CAST(a.name AS string)) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string))
+               OR LOWER(CAST(a.description AS string)) LIKE LOWER(CAST(CONCAT('%', :search, '%') AS string)))
         AND (:categoryId IS NULL OR a.category.id = :categoryId)
         AND (:sourceId IS NULL OR a.source.id = :sourceId)
         AND (:dateFrom IS NULL OR a.launchDate >= :dateFrom)

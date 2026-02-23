@@ -8,6 +8,12 @@ spring:
   jpa:
     show-sql: true
 
+server:
+  error:
+    include-message: always
+    include-stacktrace: always
+    include-binding-errors: always
+
 logging:
   level:
     com.launchpad: DEBUG
